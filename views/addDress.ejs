@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trendora | Add New Dress</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <%- include('partials/header')%>
+
+        <section class="hero">
+            <div class="overlay">
+                <h1 class="display-4">Add New Dress</h1>
+                <p class="lead">Upload a new dress to the gallery</p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card p-4 shadow">
+                        <h3 class="mb-4 text-center"> Add New Dress</h3>
+
+                        <% if (typeof error !=='undefined' ) { %>
+                            <div class="alert alert-danger">
+                                <%= error %>
+                            </div>
+                            <% } %>
+
+                                <form action="/gallery/add" method="POST" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label class="form-label">Dress Name</label>
+                                        <input type="text" class="form-control" name="name"
+                                            placeholder="Enter dress name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Price (PKR)</label>
+                                        <input type="number" class="form-control" name="price" placeholder="Enter price"
+                                            required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Image (jpg, jpeg, png — max 2MB)</label>
+                                        <input type="file" class="form-control" name="image" accept=".jpg,.jpeg,.png"
+                                            required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Category</label>
+                                        <select class="form-select" name="category" required>
+                                            <option value="" disabled selected>Select category</option>
+                                            <option value="Men">Men</option>
+                                            <option value="Women">Women</option>
+                                            <option value="Kids">Kids</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">Add Dress</button>
+                                </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <%- include('partials/footer')%>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

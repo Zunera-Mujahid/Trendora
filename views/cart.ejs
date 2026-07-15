@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trendora | My Cart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <%- include('partials/header')%>
+
+        <section class="hero">
+            <div class="overlay">
+                <h1 class="display-4">My Cart</h1>
+                <p class="lead">Items you love!</p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+
+            <% if (items.length===0) { %>
+                <div class="alert alert-info text-center">
+                    <h4>Your cart is empty!</h4>
+                    <a href="/gallery" class="btn btn-primary mt-2">Go to Gallery</a>
+                </div>
+                <% } else { %>
+
+                    <form action="/order/place" method="POST">
+
+                        <div class="row">
+                            <% items.forEach(item=> { %>
+                                <div class="col-lg-4 col-md-6 mb-4">
+                                    <div class="card">
+                                        <div class="card-body d-flex align-items-start gap-2">
+                                            <input type="checkbox" name="selectedItems" value="<%= item._id %>"
+                                                class="form-check-input mt-2 item-checkbox"
+                                                data-price="<%= item.price %>">
+                                            <div class="flex-grow-1 text-center">
+                                                <img src="<%= item.image %>" class="card-img-top mb-2"
+                                                    alt="<%= item.itemName %>" style="height:180px; object-fit:cover;">
+                                                <h5 class="card-title">
+                                                    <%= item.itemName %>
+                                                </h5>
+                                                <p class="card-text">Price: PKR <%= item.price.toLocaleString() %>
+                                                </p>
+                                                <button type="submit" form="removeForm-<%= item._id %>"
+                                                    class="btn btn-danger btn-sm">🗑️ Remove</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% }) %>
+                        </div>
+
+                        <div class="card mt-3 p-4">
+                            <h4>Selected Total: PKR <span id="selectedTotal">0</span></h4>
+                            <div class="mb-3 mt-3">
+                                <label class="form-label fw-semibold">Phone Number</label>
+                                <input type="tel" class="form-control" name="phone"
+                                    placeholder="Enter your phone number (e.g. 03001234567)" required>
+                            </div>
+                            <div class="mb-3 mt-3">
+                                <label class="form-label fw-semibold">Delivery Address</label>
+                                <textarea class="form-control" name="address" rows="3"
+                                    placeholder="Enter your complete delivery address" required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Payment Method</label>
+                                <input type="text" class="form-control" value="Cash on Delivery" readonly>
+                            </div>
+
+                            <button type="submit" class="btn btn-success"> Place Order (COD)</button>
+                        </div>
+
+                    </form>
+
+                    <!-- Hidden remove forms (one per item) -->
+                    <% items.forEach(item=> { %>
+                        <form id="removeForm-<%= item._id %>" action="/cart/remove/<%= item._id %>" method="POST"
+                            style="display:none"></form>
+                        <% }) %>
+
+                            <% } %>
+        </div>
+
+        <%- include('partials/footer')%>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                const checkboxes = document.querySelectorAll('.item-checkbox');
+                const totalSpan = document.getElementById('selectedTotal');
+
+                function updateTotal() {
+                    let total = 0;
+                    checkboxes.forEach(cb => {
+                        if (cb.checked) total += parseFloat(cb.dataset.price);
+                    });
+                    totalSpan.textContent = total.toLocaleString();
+                }
+
+                checkboxes.forEach(cb => cb.addEventListener('change', updateTotal));
+            </script>
+</body>
+
+</html>

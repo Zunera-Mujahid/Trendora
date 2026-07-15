@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trendora | Edit User</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include("../partials/header") %>
+
+    <section class="hero">
+        <div class="overlay">
+            <h1 class="display-4">Edit User</h1>
+            <p class="lead">Update customer information</p>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="mb-4">✏️ Edit User</h2>
+                <form action="/admin/users/<%= user._id %>/update" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="fullName" value="<%= user.fullName %>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" value="<%= user.email %>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Gender</label>
+                        <div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="gender" value="Male" <%= user.gender === 'Male' ? 'checked' : '' %>>
+                                <label class="form-check-label">Male</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="gender" value="Female" <%= user.gender === 'Female' ? 'checked' : '' %>>
+                                <label class="form-check-label">Female</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">City</label>
+                        <select class="form-select" name="city" required>
+                            <option value="Lahore"    <%= user.city === 'Lahore'    ? 'selected' : '' %>>Lahore</option>
+                            <option value="Karachi"   <%= user.city === 'Karachi'   ? 'selected' : '' %>>Karachi</option>
+                            <option value="Islamabad" <%= user.city === 'Islamabad' ? 'selected' : '' %>>Islamabad</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="4" required><%= user.address %></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning me-2">💾 Save Changes</button>
+                    <a href="/admin/users" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <%- include("../partials/footer") %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

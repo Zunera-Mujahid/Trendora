@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trendora | Gallery</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include('partials/header')%>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+        <span onclick="closeLightbox()" style="position:absolute; top:20px; right:30px; color:white; font-size:2.5rem; cursor:pointer;">&times;</span>
+        <img id="lightbox-img" src="" style="max-width:90%; max-height:90vh; object-fit:contain; border-radius:10px;">
+    </div>
+
+    <section class="hero">
+        <div class="overlay">
+            <h1 class="display-4">Dress Collection</h1>
+            <p class="lead">Discover Elegant Dresses for Every Occasion</p>
+        </div>
+    </section>
+
+    <section class="welcome-section">
+        <div class="container">
+            <p>Explore our stunning dress collection. Each piece is designed for comfort and style. Click "Add to Cart" to add your favorites.</p>
+            <% if (user && user.role === 'admin') { %>
+                <a href="/gallery/add" class="btn btn-success mb-3">➕ Add New Dress</a>
+            <% } %>
+        </div>
+    </section>
+
+    <section class="container my-5">
+
+        <!-- Category Filter Buttons -->
+        <div class="mb-4 text-center">
+            <a href="/gallery" class="btn btn-outline-primary me-2 <%= selectedCategory === 'All' ? 'active' : '' %>">All</a>
+            <a href="/gallery?category=Men" class="btn btn-outline-primary me-2 <%= selectedCategory === 'Men' ? 'active' : '' %>">Men</a>
+            <a href="/gallery?category=Women" class="btn btn-outline-primary me-2 <%= selectedCategory === 'Women' ? 'active' : '' %>">Women</a>
+            <a href="/gallery?category=Kids" class="btn btn-outline-primary <%= selectedCategory === 'Kids' ? 'active' : '' %>">Kids</a>
+        </div>
+
+        <div class="row">
+            <% if (dresses.length === 0) { %>
+                <div class="alert alert-info text-center">
+                    No dresses found in this category!
+                    <a href="/gallery">View all dresses</a>
+                </div>
+            <% } else { %>
+                <% dresses.forEach(dress => { %>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <img src="<%= dress.image %>" class="card-img-top" alt="<%= dress.name %>"
+                            onclick="openLightbox('<%= dress.image %>')"
+                            style="cursor:pointer;" title="Click to view">
+                        <div class="card-body text-center">
+                            <span class="badge bg-secondary mb-2"><%= dress.category %></span>
+                            <h5 class="card-title"><%= dress.name %></h5>
+                            <p class="card-text">Price: PKR <%= dress.price.toLocaleString() %></p>
+
+                            <form action="/cart/add" method="POST">
+                                <input type="hidden" name="itemName" value="<%= dress.name %>">
+                                <input type="hidden" name="price" value="<%= dress.price %>">
+                                <input type="hidden" name="image" value="<%= dress.image %>">
+                                <button type="submit" class="cta-button">Add to Cart</button>
+                            </form>
+
+                            <% if (user && user.role === 'admin') { %>
+                                <form action="/gallery/delete/<%= dress._id %>" method="POST" class="mt-2"
+                                    onsubmit="return confirm('Delete this dress?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </section>
+
+    <%- include('partials/footer')%>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+   <script>
+    let currentScale = 1;
+
+    function openLightbox(src) {
+        currentScale = 1;
+        const img = document.getElementById('lightbox-img');
+        img.src = src;
+        img.style.transform = 'scale(1)';
+        document.getElementById('lightbox').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        currentScale = 1;
+    }
+
+    // Scroll to zoom
+    document.addEventListener('DOMContentLoaded', () => {
+        const img = document.getElementById('lightbox-img');
+
+        img.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                currentScale = Math.min(currentScale + 0.2, 4); // zoom in max 4x
+            } else {
+                currentScale = Math.max(currentScale - 0.2, 0.5); // zoom out min 0.5x
+            }
+            img.style.transform = `scale(${currentScale})`;
+            img.style.transition = 'transform 0.2s ease';
+        });
+
+        // ESC se band karo
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // Background click se band karo
+        document.getElementById('lightbox').addEventListener('click', function(e) {
+            if (e.target === this) closeLightbox();
+        });
+    });
+</script>
+</body>
+</html>
