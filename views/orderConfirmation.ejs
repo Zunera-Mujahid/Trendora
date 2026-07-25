@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trendora | Order Confirmed</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include('partials/header')%>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+
+                <!-- Success Header -->
+                <div class="text-center mb-4">
+                    <div style="font-size:4rem;">✅</div>
+                    <h2 class="mt-2">Order Placed Successfully!</h2>
+                    <p class="text-muted">Thank you for shopping with Trendora!</p>
+                </div>
+
+                <!-- Order Receipt -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Order Receipt</h5>
+                            <span class="badge bg-warning text-dark">⏳ Pending</span>
+                        </div>
+
+                        <p class="text-muted small mb-3">
+                            Order ID: <strong>#<%= order._id.toString().slice(-8).toUpperCase() %></strong> &nbsp;|&nbsp;
+                            Date: <strong><%= new Date(order.createdAt).toLocaleDateString('en-PK') %></strong>
+                        </p>
+
+                        <!-- Items -->
+                        <table class="table table-borderless">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-end">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% order.items.forEach(item => { %>
+                                <tr>
+                                    <td>
+                                        <img src="<%= item.image %>" style="width:40px; height:40px; object-fit:cover; border-radius:5px;" class="me-2">
+                                        <%= item.itemName %>
+                                    </td>
+                                    <td class="text-end">PKR <%= item.price.toLocaleString() %></td>
+                                </tr>
+                                <% }) %>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td class="text-muted">Subtotal</td>
+                                    <td class="text-end">PKR <%= order.subtotal.toLocaleString() %></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Delivery Charges</td>
+                                    <td class="text-end">PKR <%= order.deliveryCharges.toLocaleString() %></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end text-primary">PKR <%= order.totalAmount.toLocaleString() %></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <hr>
+
+                        <!-- Delivery Info -->
+                        <p class="mb-1"><strong>📍 Delivery Address:</strong> <%= order.address %></p>
+                        <p class="mb-1"><strong>📞 Phone:</strong> <%= order.phone %></p>
+                        <p class="mb-1"><strong>💵 Payment:</strong> <%= order.paymentMethod %></p>
+
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-3 justify-content-center mt-4">
+                    <a href="/my-orders" class="btn btn-primary">📦 Track My Orders</a>
+                    <a href="/gallery" class="btn btn-outline-primary">🛍️ Continue Shopping</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer')%>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

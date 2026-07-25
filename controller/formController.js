@@ -35,7 +35,21 @@ export const submitRegistration = async (req, res) => {
         });
         await newUser.save()
         const message = userRole === "admin" ? "Registeration successfull ! You are admin . Please login ." : "Registeration successful! Please login";
-        res.redirect(`/login?message=${encodeURIComponent(message)}`);
+        // Auto login after registration
+        const token = jwt.sign(
+            { id: newUser._id, email: newUser.email, role: userRole },
+            "trendora_secret_key",
+            { expiresIn: "1d" }
+        );
+        res.cookie("token", token, { httpOnly: true });
+        req.session.user = {
+            id: newUser._id,
+            fullName: newUser.fullName,
+            email: newUser.email,
+            role: userRole
+        };
+        req.flash("success", userRole === "admin" ? "Welcome Admin! Registration successful." : "Welcome to Trendora! Registration successful.");
+        res.redirect("/");
     }
     catch (error) {
         console.log("Error saving user: ", error.message);
@@ -109,6 +123,7 @@ export const updateUser = async (req, res) => {
     try {
         const { fullName, email, gender, city, address } = req.body;
         await User.findByIdAndUpdate(req.params.id, { fullName, email, gender, city, address })
+        req.flash("success", "User updated successfully!");
         res.redirect("/admin/users")
     }
     catch (error) {
@@ -120,7 +135,9 @@ export const updateUser = async (req, res) => {
 export const updateMessage = async (req, res) => {
     try {
         const { fullName, email, message } = req.body;
-        await Contact.findByIdAndUpdate(req.params.id, { fullName, email, message })
+        await Contact.findByIdAndUpdate(req.params.id, { fullName, email, message });
+        req.flash("success", "Message updated successfully!");
+        res.redirect("/admin/messages");
     }
     catch (error) {
         console.log("Error updating message ", error.message)
@@ -131,6 +148,7 @@ export const updateMessage = async (req, res) => {
 export const deleteUser = async (req, res) => {
     try {
         await User.findByIdAndDelete(req.params.id);
+        req.flash("success", "User deleted successfully!");
         res.redirect("/admin/users")
     }
     catch (error) {
@@ -143,6 +161,7 @@ export const deleteUser = async (req, res) => {
 export const deleteMessage = async (req, res) => {
     try {
         await Contact.findByIdAndDelete(req.params.id);
+        req.flash("success", "Message deleted successfully!");
         res.redirect("/admin/messages")
     }
     catch (error) {
@@ -154,14 +173,17 @@ export const deleteMessage = async (req, res) => {
 //create item
 export const addToCart = async (req, res) => {
     try {
-        const { itemName, price, image } = req.body
+        const { itemName, price, image, size, color } = req.body
         const newItem = new Cart({
             userId: req.session.user.id,
             itemName,
             price,
-            image
+            image,
+            size: size || "",
+            color: color || ""
         });
         await newItem.save();
+        req.flash("success", "Item added to cart!");
         res.redirect("/cart");
     } catch (error) {
         console.log("Error adding to cart:", error.message);
@@ -188,6 +210,7 @@ export const removeFromCart = async (req, res) => {
             _id: req.params.id,
             userId: req.session.user.id
         });
+        req.flash("success", "Item removed from cart!");
         res.redirect("/cart");
     }
     catch (error) {
@@ -197,7 +220,7 @@ export const removeFromCart = async (req, res) => {
 
 //login page 
 export const loginPage = (req, res) => {
-    res.render("login");
+    res.render("login", { query: req.query });
 }
 
 //login user
@@ -265,12 +288,20 @@ export const addDress = async (req, res) => {
         if (!req.file) {
             return res.render("addDress", { error: "Please select an image" });
         }
-        const { name, price, category } = req.body;
+        const { name, price, category, colors } = req.body;
+        const sizes = req.body.sizes ? (Array.isArray(req.body.sizes) ? req.body.sizes : [req.body.sizes]) : [];
+        const colorArray = colors ? colors.split(",").map(c => c.trim()).filter(c => c) : [];
         const imagePath = "/uploads/" + req.file.filename;
 
-        const newDress = new Dress({ name, price, image: imagePath, category });
-        await newDress.save();
-
+        const newDress = new Dress({
+            name,
+            price,
+            image: imagePath,
+            category,
+            sizes,
+            colors: colorArray
+        }); await newDress.save();
+        req.flash("success", "New dress added to gallery!");
         res.redirect("/gallery");
     } catch (error) {
         console.log("Error adding dress:", error.message);
@@ -281,22 +312,38 @@ export const addDress = async (req, res) => {
 //gallery ky liay saare dresses lana
 export const getAllDresses = async (req, res) => {
     try {
-        const { category } = req.query;
-        
-        // Agar category filter hai tou filter karo, warna sab dikhao
+        const { category, minPrice, maxPrice, search } = req.query;
+        // Category filter
         const filter = category ? { category } : {};
+        // Price filter
+        if (minPrice || maxPrice) {
+            filter.price = {};
+            if (minPrice) filter.price.$gte = Number(minPrice);
+            if (maxPrice) filter.price.$lte = Number(maxPrice);
+        }
+
+        // Search filter
+        if (search) filter.name = { $regex: search, $options: "i" };
+
         const dresses = await Dress.find(filter);
-        
-        res.render("gallery", { dresses, selectedCategory: category || "All" });
+
+        res.render("gallery", {
+            dresses,
+            selectedCategory: category || "All",
+            minPrice: minPrice || "",
+            maxPrice: maxPrice || "",
+            search: search || ""
+        });
     } catch (error) {
         console.log("Error fetching dresses:", error.message);
     }
 };
 
-// Dress delete karna (admin only)
+// Delete dress (admin only)
 export const deleteDress = async (req, res) => {
     try {
         await Dress.findByIdAndDelete(req.params.id);
+        req.flash("success", "Dress deleted successfully!");
         res.redirect("/gallery");
     } catch (error) {
         console.log("Error deleting dress:", error.message);
@@ -304,54 +351,58 @@ export const deleteDress = async (req, res) => {
 };
 
 
-// Place Order — selected cart items se order banana
+// Place Order 
 export const placeOrder = async (req, res) => {
     try {
         const { selectedItems, address, phone } = req.body;
 
         if (!selectedItems) {
+            req.flash("error", "Please select at least one item!");
             return res.redirect("/cart");
         }
 
-        // selectedItems ek string ya array ho sakta hai (single/multiple selection)
         const itemIds = Array.isArray(selectedItems) ? selectedItems : [selectedItems];
-
-        // Cart se selected items lao
         const cartItems = await Cart.find({ _id: { $in: itemIds }, userId: req.session.user.id });
-
         if (cartItems.length === 0) {
+            req.flash("error", "No items found!");
             return res.redirect("/cart");
         }
 
-        // Total amount calculate karo
-        const totalAmount = cartItems.reduce((sum, item) => sum + item.price, 0);
+        const subtotal = cartItems.reduce((sum, item) => sum + item.price, 0);
+        const deliveryCharges = 150;
+        const totalAmount = subtotal + deliveryCharges;
 
-        // Order banao
         const newOrder = new Order({
             userId: req.session.user.id,
             items: cartItems.map(item => ({
                 itemName: item.itemName,
                 price: item.price,
-                image: item.image
+                image: item.image,
+                  size: item.size || "",
+    color: item.color || ""
             })),
+            subtotal,
+            deliveryCharges,
             totalAmount,
             address,
-            phone
+            phone,
+            paymentMethod: "Cash on Delivery"
         });
-        await newOrder.save();
 
-        // Cart se ordered items delete karo
+        await newOrder.save();
         await Cart.deleteMany({ _id: { $in: itemIds }, userId: req.session.user.id });
 
-        res.redirect("/my-orders");
+        req.flash("success", "Order placed successfully!");
+        res.redirect(`/order-confirmation/${newOrder._id}`);
 
     } catch (error) {
         console.log("Error placing order:", error.message);
+        req.flash("error", "Something went wrong!");
         res.redirect("/cart");
     }
 };
 
-// User ke apne orders dikhana
+//order of a user
 export const getMyOrders = async (req, res) => {
     try {
         const orders = await Order.find({ userId: req.session.user.id }).sort({ createdAt: -1 });
@@ -361,7 +412,7 @@ export const getMyOrders = async (req, res) => {
     }
 };
 
-// Admin — saare orders dikhana
+// Admin — show all orders
 export const getAllOrders = async (req, res) => {
     try {
         const orders = await Order.find().populate("userId", "fullName email").sort({ createdAt: -1 });
@@ -371,13 +422,53 @@ export const getAllOrders = async (req, res) => {
     }
 };
 
-// Admin — order status update karna
+// Admin — update order status
 export const updateOrderStatus = async (req, res) => {
     try {
         const { status } = req.body;
         await Order.findByIdAndUpdate(req.params.id, { status });
+        req.flash("success", "Order status updated!");
         res.redirect("/admin/orders");
     } catch (error) {
         console.log("Error updating order status:", error.message);
+    }
+};
+// Order confirmation page
+export const orderConfirmation = async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.id);
+        if (!order) return res.redirect("/my-orders");
+        res.render("orderConfirmation", { order });
+    } catch (error) {
+        console.log("Error:", error.message);
+        res.redirect("/my-orders");
+    }
+};
+
+// show profile page 
+export const profilePage = async (req, res) => {
+    try {
+        const user = await User.findById(req.session.user.id);
+        res.render("profile", { userProfile: user });
+    } catch (error) {
+        console.log("Error fetching profile:", error.message);
+    }
+};
+
+// update profile(user only)
+export const updateProfile = async (req, res) => {
+    try {
+        const { fullName, city, address, phone } = req.body;
+        await User.findByIdAndUpdate(req.session.user.id, { fullName, city, address });
+
+        // Session update karo
+        req.session.user.fullName = fullName;
+
+        req.flash("success", "Profile updated successfully!");
+        res.redirect("/profile");
+    } catch (error) {
+        console.log("Error updating profile:", error.message);
+        req.flash("flashError", "Something went wrong!");
+        res.redirect("/profile");
     }
 };

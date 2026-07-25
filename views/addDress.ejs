@@ -57,6 +57,27 @@
                                             <option value="Kids">Kids</option>
                                         </select>
                                     </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Available Sizes</label>
+                                        <div class="d-flex gap-3 flex-wrap">
+                                            <% ["XS", "S" , "M" , "L" , "XL" , "XXL" ].forEach(size=> { %>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="sizes"
+                                                        value="<%= size %>" id="size-<%= size %>">
+                                                    <label class="form-check-label" for="size-<%= size %>">
+                                                        <%= size %>
+                                                    </label>
+                                                </div>
+                                                <% }) %>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Available Colors</label>
+                                        <input type="text" class="form-control" name="colors"
+                                            placeholder="Enter colors separated by comma (e.g. Red, Blue, Black)">
+                                        <small class="text-muted">Separate multiple colors with a comma</small>
+                                    </div>
                                     <button type="submit" class="btn btn-primary w-100">Add Dress</button>
                                 </form>
                     </div>

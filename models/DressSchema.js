@@ -18,6 +18,15 @@ const dressSchema = new mongoose.Schema({
         enum: ["Men", "Women", "Kids"],
         required: true,
         default: "Women"
+    },
+    sizes: {
+        type: [String],
+        enum: ["XS", "S", "M", "L", "XL", "XXL"],
+        default: []
+    },
+    colors: {
+        type: [String],
+        default: []
     }
 }, { timestamps: true });
 

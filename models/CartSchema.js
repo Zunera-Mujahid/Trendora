@@ -17,6 +17,14 @@ const cartSchema = new mongoose.Schema({
     image: {
         type: String,
         required: true
+    },
+    size: {
+        type: String,
+        default: ""
+    },
+    color: {
+        type: String,
+        default: ""
     }
 }, { timestamps: true });
 

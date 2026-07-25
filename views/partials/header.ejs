@@ -15,8 +15,13 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-light">
             <div class="container">
-                <a class="navbar-brand" href="/">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="/">
                     <img src="/images/logo.jpg" alt="Trendora Logo" class="logo">
+                    <% if (user) { %>
+                        <span style="font-size: 1rem; color: #007bff; font-weight: 600; letter-spacing: 0.3px;">
+                            👋 Welcome, <%= user.fullName %>!
+                        </span>
+                        <% } %>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,50 +45,71 @@
                                 <a class="nav-link" href="/contact">Contact</a>
                             </li>
 
-                            <% if (user.role !== 'admin') { %>
+                            <% if (user.role !=='admin' ) { %>
                                 <li class="nav-item">
                                     <a class="nav-link" href="/cart">Cart</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="/my-orders">My Orders</a>
                                 </li>
-                            <% } %>
+                                <% } %>
 
-                            <% if (user.role === 'admin') { %>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="/admin/users">Users</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="/admin/messages">Messages</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="/admin/orders">Orders</a>
-                                </li>
-                            <% } %>
+                                    <% if (user.role==='admin' ) { %>
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="/admin/users">Users</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="/admin/messages">Messages</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="/admin/orders">Orders</a>
+                                        </li>
+                                        <% } %>
 
-                            <li class="nav-item d-flex align-items-center gap-2">
-                                <span class="nav-link fw-bold mb-0" style="color: #007bff;">
-                                    Welcome, <%= user.fullName %>!
-                                </span>
-                                <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
-                            </li>
+                                            <li class="nav-item">
+                                                <a href="/profile" class="nav-link"> Profile</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a href="/logout" class="btn btn-outline-danger btn-sm ms-2">Logout</a>
+                                            </li>
 
-                        <% } else { %>
+                                            <% } else { %>
 
-                            <li class="nav-item">
-                                <a class="nav-link" href="/login">Login</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/registeration">Register</a>
-                            </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" href="/login">Login</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" href="/registeration">Register</a>
+                                                </li>
 
-                        <% } %>
+                                                <% } %>
 
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
+    <!-- Toast Container -->
+    <div style="position:fixed; top:80px; right:20px; z-index:9999; min-width:280px;">
+        <% if (success && success.length> 0) { %>
+            <% success.forEach(msg=> { %>
+                <div class="alert alert-success alert-dismissible fade show shadow" role="alert">
+                    ✅ <%= msg %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <% }) %>
+                    <% } %>
+                        <% if (typeof flashError !=='undefined' && flashError && flashError.length> 0) { %>
+                            <% flashError.forEach(msg=> { %>
+                                <div class="alert alert-danger alert-dismissible fade show shadow" role="alert">
+                                    ❌ <%= msg %>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                                <% }) %>
+                                    <% } %>
+    </div>
+
+
 </body>
 
 </html>

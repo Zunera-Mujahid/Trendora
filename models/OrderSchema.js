@@ -7,12 +7,22 @@ const orderSchema = new mongoose.Schema({
         required: true
     },
     items: [
-        {
-            itemName: String,
-            price: Number,
-            image: String
-        }
-    ],
+    {
+        itemName: String,
+        price: Number,
+        image: String,
+        size: String,
+        color: String
+    }
+],
+    subtotal: {
+        type: Number,
+        required: true
+    },
+    deliveryCharges: {
+        type: Number,
+        default: 150
+    },
     totalAmount: {
         type: Number,
         required: true
@@ -26,15 +36,14 @@ const orderSchema = new mongoose.Schema({
         required: true
     },
     phone: {
-    type: String,
-    required: true
-},
+        type: String,
+        required: true
+    },
     status: {
         type: String,
-        enum: ["Pending", "Confirmed", "Delivered"],
+        enum: ["Pending", "Confirmed", "Dispatched", "Delivered"],
         default: "Pending"
     }
-    
 }, { timestamps: true });
 
 const Order = mongoose.model("Order", orderSchema);
